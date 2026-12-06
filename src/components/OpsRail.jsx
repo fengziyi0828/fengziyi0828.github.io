@@ -60,7 +60,7 @@ export default function OpsRail() {
           <Reveal key={o.id} delay={i * 50} className="railCell">
             <article className="opPanel">
               <div className="opImg">
-                <img src={IMGS[o.img]} alt={o.type} />
+                <img src={IMGS[o.img]} alt={o.type} loading="lazy" decoding="async" />
                 <span className="opBigNo">{o.no}</span>
               </div>
               <div className="opTxt">
