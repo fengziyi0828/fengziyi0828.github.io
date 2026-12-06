@@ -25,6 +25,17 @@ export function initMotion() {
   const skipIntroNow = () =>
     window.scrollY > 60 || /[?&]static/.test(window.location.search)
 
+  // 同一次浏览里只播完整开场；再次进入用短过渡，避免反复看到「字被切一半」
+  const firstVisit = (() => {
+    try {
+      if (sessionStorage.getItem('fzy-intro') === '1') return false
+      sessionStorage.setItem('fzy-intro', '1')
+      return true
+    } catch (e) {
+      return true
+    }
+  })()
+
   const ctx = gsap.context(() => {
     /* ---------------- 首屏 opening ---------------- */
     const opening = document.querySelector('.opening')
@@ -42,45 +53,46 @@ export function initMotion() {
       gsap.set(['.heroHead .mark', '.heroHead .headName', '.heroHead .headMeta', '.heroHead .live'], { clearProps: 'all' })
       gsap.set('.rv', { clearProps: 'all' })
       gsap.set('.chMask', { clearProps: 'clipPath,overflow' })
+    } else if (opening && !firstVisit) {
+      opening.remove()
+      const h = gsap.timeline({ defaults: { ease: EASE.long } })
+      h.from('.bigName .ch', { yPercent: 45, opacity: 0, filter: 'blur(7px)', duration: 0.6, stagger: 0.05 })
+        .to('.bigName .ch', { filter: 'blur(0px)', duration: 0.4 }, 0.15)
+        .from(heroBits, { opacity: 0, duration: 0.4 }, 0.1)
+        .from('.heroLede p, .cta, .scrollCue', { opacity: 0, y: 12, duration: 0.5, stagger: 0.06 }, 0.15)
     } else if (opening) {
       const tl = gsap.timeline({ defaults: { ease: EASE.inOut } })
 
       gsap.set('.openingBar i', { scaleX: 0, transformOrigin: 'left center' })
 
-      tl.to('.openingBar i', { scaleX: 1, duration: 0.9, ease: 'power2.inOut' })
-        .from('.openingMark span', { yPercent: 120, opacity: 0, duration: 0.7, stagger: 0.06, ease: EASE.long }, 0.05)
-        .to('.openingMark span', { yPercent: -120, opacity: 0, duration: 0.45, stagger: 0.04, ease: 'power2.in' }, '+=0.1')
+      tl.to('.openingBar i', { scaleX: 1, duration: 0.55, ease: 'power2.inOut' })
+        .from('.openingMark span', { yPercent: 120, opacity: 0, duration: 0.5, stagger: 0.05, ease: EASE.long }, 0.03)
+        .to('.openingMark span', { yPercent: -120, opacity: 0, duration: 0.32, stagger: 0.03, ease: 'power2.in' }, '+=0.05')
         .to('.openingBar', { opacity: 0, duration: 0.3 }, '<')
         .to('.openingPanel', {
           yPercent: -101,
-          duration: 1,
-          stagger: 0.065,
+          duration: 0.7,
+          stagger: 0.05,
           ease: EASE.inOut
         }, '-=0.1')
         .set(opening, { display: 'none' })
-        .add(heroIn(), '-=0.62')
+        .add(heroIn(), '-=0.45')
 
 
       function heroIn() {
         const h = gsap.timeline({ defaults: { ease: EASE.long } })
         h.from('.heroBg canvas, .heroBg .gridFloor', { opacity: 0, scale: 1.1, duration: 1.9, ease: EASE.soft }, 0)
           // 遮罩用 clip-path 揭开，终态回到 none，静止后不会切到任何笔画
-          .from('.chMask', {
-            clipPath: 'inset(0% 0% 100% 0%)',
-            duration: 1.4,
-            stagger: 0.1,
-            ease: EASE.long
-          }, 0.05)
           .from('.bigName .ch', {
-            yPercent: 118,
-            scaleY: 1.2,
-            scaleX: 1.05,
-            filter: 'blur(9px)',
-            duration: 1.4,
-            stagger: 0.1
-          }, 0.05)
-          .to('.bigName .ch', { filter: 'blur(0px)', duration: 0.7, stagger: 0.06 }, 0.7)
-          .set('.chMask', { clearProps: 'clipPath' }, 1.9)
+            yPercent: 42,
+            opacity: 0,
+            filter: 'blur(10px)',
+            duration: 0.95,
+            stagger: 0.075,
+            ease: EASE.long
+          }, 0.02)
+          .to('.bigName .ch', { filter: 'blur(0px)', duration: 0.55, stagger: 0.05 }, 0.35)
+          .set('.bigName .ch', { clearProps: 'filter,opacity,transform' }, 1.5)
           .from(heroBits, { y: -16, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.42)
           .from('.heroLede p', {
             y: 26,
